@@ -45,8 +45,8 @@ jobs:
         working-directory: windows
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name "PDF压缩工具" --icon icon.ico --collect-all tkinterdnd2 --hidden-import pdf_tool gui.py
-          pyinstaller --noconfirm --clean --onefile --console --name pdf-shrink --hidden-import pdf_tool pdf_tool.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name "PDF压缩工具" --icon icon.ico --collect-all tkinterdnd2 --hidden-import pdf_tool --exclude-module onnxruntime --exclude-module pymupdf4llm --exclude-module pymupdf_layout --exclude-module pymupdf.layout --exclude-module networkx --exclude-module psutil --exclude-module yaml --exclude-module tabulate --exclude-module scipy --exclude-module matplotlib --exclude-module pandas gui.py
+          pyinstaller --noconfirm --clean --onefile --console --name pdf-shrink --hidden-import pdf_tool --exclude-module onnxruntime --exclude-module pymupdf4llm --exclude-module pymupdf_layout --exclude-module pymupdf.layout --exclude-module networkx --exclude-module psutil --exclude-module yaml --exclude-module tabulate --exclude-module scipy --exclude-module matplotlib --exclude-module pandas pdf_tool.py
           Compress-Archive -Path "dist\PDF压缩工具.exe","dist\pdf-shrink.exe" -DestinationPath "dist\pdf-shrinker-windows.zip" -Force
 
       - name: Verify EXE CLI

@@ -14,6 +14,17 @@ pyinstaller --noconfirm --clean --onefile --windowed ^
   --icon icon.ico ^
   --collect-all tkinterdnd2 ^
   --hidden-import pdf_tool ^
+  --exclude-module onnxruntime ^
+  --exclude-module pymupdf4llm ^
+  --exclude-module pymupdf_layout ^
+  --exclude-module pymupdf.layout ^
+  --exclude-module networkx ^
+  --exclude-module psutil ^
+  --exclude-module yaml ^
+  --exclude-module tabulate ^
+  --exclude-module scipy ^
+  --exclude-module matplotlib ^
+  --exclude-module pandas ^
   gui.py
 if errorlevel 1 goto :error
 
@@ -21,6 +32,17 @@ echo [3/4] 构建命令行 pdf-shrink.exe ...
 pyinstaller --noconfirm --clean --onefile --console ^
   --name pdf-shrink ^
   --hidden-import pdf_tool ^
+  --exclude-module onnxruntime ^
+  --exclude-module pymupdf4llm ^
+  --exclude-module pymupdf_layout ^
+  --exclude-module pymupdf.layout ^
+  --exclude-module networkx ^
+  --exclude-module psutil ^
+  --exclude-module yaml ^
+  --exclude-module tabulate ^
+  --exclude-module scipy ^
+  --exclude-module matplotlib ^
+  --exclude-module pandas ^
   pdf_tool.py
 if errorlevel 1 goto :error
 
