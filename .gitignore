@@ -1,0 +1,6 @@
+.DS_Store
+pdf-shrink
+PDF压缩工具.app/
+dist/
+.build/
+*.zip
