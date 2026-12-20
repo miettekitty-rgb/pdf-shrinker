@@ -1,18 +1,27 @@
 # PDF 压缩工具
 
-macOS 原生小工具，支持两个功能：
+macOS / Windows 小工具，支持两个功能：
 
 1. **压缩 PDF**：把 PDF 压到指定大小以内，例如 100 MB 压到 20 MB 以内。
 2. **PDF 转 Word**：把 PDF 转成 `.docx`，用绝对定位文本框保持原来的行位置、字号和排版。
 
-不依赖 Ghostscript、Python、LibreOffice 或第三方库，只使用系统自带的 PDFKit / CoreGraphics / ImageIO / AppKit。
+macOS 版只使用系统自带的 PDFKit / CoreGraphics / ImageIO / AppKit；Windows 版使用 Python + PyMuPDF，并打包为独立 EXE，使用时不需要安装 Python。
 
 - GitHub 仓库：https://github.com/miettekitty-rgb/pdf-shrinker
-- 已打包版本：在 [Releases](https://github.com/miettekitty-rgb/pdf-shrinker/releases) 下载 macOS 压缩包
+- 已打包版本：在 [Releases](https://github.com/miettekitty-rgb/pdf-shrinker/releases) 下载 macOS / Windows 压缩包
 
 ## 直接使用
 
-### 图形界面（推荐）
+### Windows
+
+在 Releases 下载 `pdf-shrinker-windows.zip`，解压后直接运行（无需安装 Python）：
+
+- `PDF压缩工具.exe`：图形界面
+- `pdf-shrink.exe`：命令行工具
+
+Windows 源码在 `windows/`，详细说明见 [windows/README_WINDOWS.md](windows/README_WINDOWS.md)。
+
+### macOS 图形界面（推荐）
 
 从 Releases 下载并解压，或在源码目录运行 `./build.sh`，然后双击打开：
 
@@ -38,7 +47,7 @@ PDF压缩工具.app
 
 也可以把 PDF 直接拖到 App 图标上（默认执行压缩）。
 
-### 命令行
+### macOS 命令行
 
 ```bash
 # 压缩：默认压到 20 MB 以内
@@ -116,6 +125,8 @@ PDF压缩工具.app
 
 ## 从源码构建
 
+### macOS
+
 需要 macOS 13+ 和 Xcode Command Line Tools：
 
 ```bash
@@ -129,6 +140,16 @@ cd pdf-shrinker
 - `pdf-shrink`：命令行工具
 - `PDF压缩工具.app`：双击运行的 App
 
+### Windows
+
+在 Windows 上运行：
+
+```bat
+windows\build_windows.bat
+```
+
+或安装 Python 3.10+ 后直接运行 `python windows/gui.py`。GitHub Actions 会在推送 `v*` 标签时自动构建 Windows EXE 并上传到 Release。
+
 ## 目录结构
 
 ```
@@ -140,7 +161,15 @@ pdf-shrinker/
 │   └── App.swift             # AppKit 图形界面
 ├── Resources/
 │   └── Info.plist
+├── windows/
+│   ├── pdf_tool.py           # 跨平台核心：压缩、PDF 转 Word、DOCX 生成
+│   ├── gui.py                # Windows 图形界面（Tkinter）
+│   ├── requirements.txt
+│   ├── build_windows.bat
+│   ├── icon.ico
+│   └── README_WINDOWS.md
+├── .github/workflows/
+│   └── windows-build.yml     # 自动构建 Windows EXE
 ├── build.sh
-├── pdf-shrink
-└── PDF压缩工具.app
+└── LICENSE
 ```

@@ -4,3 +4,8 @@ PDF压缩工具.app/
 dist/
 .build/
 *.zip
+__pycache__/
+*.pyc
+windows/build/
+windows/dist/
+windows/*.spec

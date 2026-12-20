@@ -1,0 +1,70 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-build.yml"
+      - "README.md"
+  pull_request:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r windows/requirements.txt pyinstaller
+
+      - name: Smoke test core
+        shell: pwsh
+        run: |
+          python -c "import pymupdf; d=pymupdf.open(); p=d.new_page(); p.insert_text((72,72),'Hello PDF 2026'); p.insert_text((72,100),'Windows build test'); d.save('smoke.pdf')"
+          cd windows
+          python pdf_tool.py ..\smoke.pdf -t 0.05 -o ..\smoke-out.pdf -f -q
+          python pdf_tool.py ..\smoke.pdf --to-word -o ..\smoke-out.docx -f -q
+          python -c "import zipfile,pymupdf; assert zipfile.ZipFile(r'..\smoke-out.docx').testzip() is None; assert pymupdf.open(r'..\smoke-out.pdf').page_count==1; print('smoke test ok')"
+
+      - name: Build EXEs
+        working-directory: windows
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name "PDF压缩工具" --icon icon.ico --collect-all tkinterdnd2 --hidden-import pdf_tool gui.py
+          pyinstaller --noconfirm --clean --onefile --console --name pdf-shrink --hidden-import pdf_tool pdf_tool.py
+          Compress-Archive -Path "dist\PDF压缩工具.exe","dist\pdf-shrink.exe" -DestinationPath "dist\pdf-shrinker-windows.zip" -Force
+
+      - name: Verify EXE CLI
+        working-directory: windows
+        shell: pwsh
+        run: |
+          .\dist\pdf-shrink.exe ..\smoke.pdf -t 0.05 -o ..\smoke-exe.pdf -f -q
+          .\dist\pdf-shrink.exe ..\smoke.pdf --to-word -o ..\smoke-exe.docx -f -q
+          python -c "import zipfile,pymupdf; assert zipfile.ZipFile(r'..\smoke-exe.docx').testzip() is None; assert pymupdf.open(r'..\smoke-exe.pdf').page_count==1; print('exe test ok')"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-shrinker-windows
+          path: windows/dist/pdf-shrinker-windows.zip
+
+      - name: Upload to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: windows/dist/pdf-shrinker-windows.zip
